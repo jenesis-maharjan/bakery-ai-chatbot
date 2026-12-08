@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bakery Bot Admin Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-bread-slice"></i>
+                    <h1>Bakery Bot Analytics</h1>
+                </div>
+                <a href="/admin/logout" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+            <p class="header-subtitle">Real-time insights from your AI chatbot</p>
+        </div>
+        
+        <!-- Date Filter Bar -->
+        <div class="date-filter-bar">
+            <div class="filter-group">
+                <label><i class="fas fa-calendar-alt"></i> From:</label>
+                <input type="date" id="startDate">
+            </div>
+            <div class="filter-group">
+                <label>To:</label>
+                <input type="date" id="endDate">
+            </div>
+            <button onclick="applyCustomDate()" class="apply-btn">Apply</button>
+            
+            <div class="period-buttons">
+                <button class="period-btn" data-period="day">Today</button>
+                <button class="period-btn active" data-period="week">This Week</button>
+                <button class="period-btn" data-period="month">This Month</button>
+            </div>
+        </div>
+        
+        <!-- Summary Stats Cards -->
+        <div class="summary-stats">
+            <div class="summary-card">
+                <div class="summary-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="summary-info">
+                    <h3>Total Revenue</h3>
+                    <div class="summary-value" id="totalRevenue">Rs.0</div>
+                    <small id="revenuePeriod">this period</small>
+                </div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-icon"><i class="fas fa-shopping-cart"></i></div>
+                <div class="summary-info">
+                    <h3>Total Orders</h3>
+                    <div class="summary-value" id="totalOrders">0</div>
+                    <small id="ordersPeriod">this period</small>
+                </div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-icon"><i class="fas fa-chart-simple"></i></div>
+                <div class="summary-info">
+                    <h3>Avg Order Value</h3>
+                    <div class="summary-value" id="avgOrderValue">Rs.0</div>
+                    <small>per order</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bot Performance Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-comments"></i></div>
+                <div class="stat-info">
+                    <h3>Total Conversations</h3>
+                    <div class="stat-number" id="totalChats">-</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-info">
+                    <h3>Active Customers</h3>
+                    <div class="stat-number" id="totalCustomers">-</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-robot"></i></div>
+                <div class="stat-info">
+                    <h3>Bot Accuracy</h3>
+                    <div class="stat-number" id="botAccuracy">-</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chart Section -->
+        <div class="chart-container">
+            <div class="chart-header">
+                <h3><i class="fas fa-chart-line"></i> Revenue & Orders Trend</h3>
+            </div>
+            <canvas id="revenueChart" height="100"></canvas>
+        </div>
+        
+        <!-- Reinforcement Learning Visualization -->
+        <div class="chart-container">
+            <div class="chart-header">
+                <h3><i class="fas fa-brain"></i> Reinforcement Learning: Reward & Q-Value Over Time</h3>
+            </div>
+            <canvas id="rewardChart" height="100"></canvas>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3><i class="fas fa-table-cells"></i> Q-Table Snapshot (Top States by |Q-Value|)</h3>
+                <div class="orders-table">
+                    <table>
+                        <thead>
+                            <tr><th>State</th><th>Action</th><th>Q-Value</th></tr>
+                        </thead>
+                        <tbody id="qTableBody">
+                            <tr><td colspan="3" style="text-align:center">Loading Q-table...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secondary Stats -->
+        <div class="stats-grid two-columns">
+            <div class="stat-card">
+                <h3><i class="fas fa-trophy"></i> Top Selling Items</h3>
+                <div id="topItems" class="items-list"></div>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-star"></i> Customer Loyalty Tiers</h3>
+                <div id="tierStats" class="tiers-list"></div>
+            </div>
+        </div>
+        
+        <!-- Orders Management Table -->
+        <div class="orders-section">
+            <div class="section-header">
+                <h3><i class="fas fa-truck"></i> Order Management</h3>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">All Orders</button>
+                    <button class="filter-btn" data-filter="pending">Pending</button>
+                    <button class="filter-btn" data-filter="delivered">Delivered</button>
+                </div>
+            </div>
+            <div class="orders-table">
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>Customer</th><th>Total</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="ordersList">
+                        <tr><td colspan="6" style="text-align:center">Loading orders...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Export Section -->
+        <div class="export-section">
+            <button class="export-btn" onclick="exportData('customers', 'excel')">
+                <i class="fas fa-file-excel"></i> Export Customers (Excel)
+            </button>
+            <button class="export-btn secondary" onclick="exportData('customers', 'csv')">
+                <i class="fas fa-file-csv"></i> Export Customers (CSV)
+            </button>
+            <button class="export-btn" onclick="exportData('orders', 'excel')">
+                <i class="fas fa-file-excel"></i> Export Orders (Excel)
+            </button>
+            <button class="export-btn secondary" onclick="exportData('orders', 'csv')">
+                <i class="fas fa-file-csv"></i> Export Orders (CSV)
+            </button>
+        </div>
+    </div>
+    
+    <!-- Order Detail Modal -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-receipt"></i> Order Details</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="orderModalBody"></div>
+            <div class="modal-footer">
+                <button class="action-btn" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/static/js/admin.js"></script>
+</body>
+</html>

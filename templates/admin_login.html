@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Bakery Bot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/admin_login.css">
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-icon">
+                    <i class="fas fa-bread-slice"></i>
+                </div>
+                <h1>Bakery Bot Admin</h1>
+                <p>Enter your credentials to access the dashboard</p>
+            </div>
+            
+            <form id="loginForm" class="login-form">
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" placeholder="Admin Password" autocomplete="off">
+                </div>
+                
+                <button type="submit" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>Login to Dashboard</span>
+                </button>
+            </form>
+            
+            <div id="errorMessage" class="error-message" style="display: none;">
+                <i class="fas fa-exclamation-circle"></i>
+                <span>Invalid password! Please try again.</span>
+            </div>
+            
+            <div class="login-footer">
+                <p>🔐 Default Password: <strong>bakery123</strong></p>
+                <p class="demo-note">Demo credentials - Change in production</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/static/js/admin_login.js"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍰 Bakery Chatbot - AI Assistant</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR - Left Panel -->
+        <div class="sidebar" id="sidebar">
+            <!-- INSIDE TOGGLE BUTTON (chevron left) - always visible inside sidebar -->
+            <button class="sidebar-toggle-inside" id="sidebarToggleInside" onclick="toggleSidebar()">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            
+            <div class="logo">
+                <i class="fas fa-bread-slice"></i>
+                <h2>BakeryBot</h2>
+                <p class="tagline">Your AI Bakery Assistant</p>
+            </div>
+            
+            <!-- Quick Action Buttons -->
+            <div class="quick-actions">
+                <button onclick="sendQuick('menu')" class="quick-btn">
+                    <i class="fas fa-utensils"></i> <span>📋 Menu</span>
+                </button>
+                <button onclick="sendQuick('show cart')" class="quick-btn">
+                    <i class="fas fa-shopping-cart"></i> <span>🛒 Cart</span>
+                </button>
+                <button onclick="sendQuick('bill')" class="quick-btn">
+                    <i class="fas fa-receipt"></i> <span>💰 Bill</span>
+                </button>
+                <button onclick="sendQuick('help')" class="quick-btn">
+                    <i class="fas fa-question-circle"></i> <span>❓ Help</span>
+                </button>
+                <button onclick="sendQuick('offers')" class="quick-btn">
+                    <i class="fas fa-tags"></i> <span>🎁 Offers</span>
+                </button>
+                <button onclick="sendQuick('recommend something sweet')" class="quick-btn">
+                    <i class="fas fa-magic"></i> <span>✨ Recommend</span>
+                </button>
+                <button onclick="sendQuick('location')" class="quick-btn">
+                    <i class="fas fa-map-marker-alt"></i> <span>📍 Location</span>
+                </button>
+            </div>
+            
+            <!-- Cart Summary Panel -->
+            <div class="order-summary">
+                <h3><i class="fas fa-shopping-bag"></i> Current Order</h3>
+                <div id="cartPreview" class="cart-preview">
+                    <p class="empty-cart">✨ No items in cart<br>Type "menu" to start!</p>
+                </div>
+            </div>
+            
+            <!-- Sidebar Footer -->
+            <div class="sidebar-footer">
+                <button onclick="showFeedbackModal()" class="feedback-btn">
+                    <i class="fas fa-star"></i> Give Feedback
+                </button>
+                <button onclick="clearCart()" class="clear-btn">
+                    <i class="fas fa-trash"></i> Clear Cart
+                </button>
+            </div>
+        </div>
+        
+        <!-- OUTSIDE TOGGLE BUTTON (3 lines menu) - appears at top-left when sidebar is collapsed -->
+        <button class="sidebar-toggle-outside" id="sidebarToggleOutside" onclick="toggleSidebar()" style="display: none;">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <!-- MAIN CHAT AREA -->
+        <div class="main-chat" id="mainChat">
+            <div class="chat-header">
+                <div class="header-info">
+                    <i class="fas fa-robot"></i>
+                    <div>
+                        <h3>🍰 Bakery Assistant</h3>
+                        <p><span class="status-dot"></span> Online • AI Powered</p>
+                    </div>
+                </div>
+                <div class="offers-banner">
+                    <i class="fas fa-gift"></i> Buy 3 Pastries → 1 Free! | 15% Off Croissants
+                </div>
+            </div>
+            
+            <!-- Chat Messages Container -->
+            <div class="chat-messages" id="chatMessages"></div>
+            
+            <!-- Input Area -->
+            <div class="chat-input-area">
+                <div class="input-wrapper">
+                    <i class="fas fa-smile"></i>
+                    <input type="text" id="messageInput" placeholder="Type your order or question..." autocomplete="off">
+                    <button onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="suggestions">
+                    <span onclick="sendQuick('2 chocolate cake')">🍰 2 chocolate cake</span>
+                    <span onclick="sendQuick('3 chocolate pastry')">🥐 3 chocolate pastry</span>
+                    <span onclick="sendQuick('2 butter croissant')">🥐 2 croissant</span>
+                    <span onclick="sendQuick('recommend something sweet')">✨ Recommend</span>
+                    <span onclick="sendQuick('offers')">🎁 Offers</span>
+                    <span onclick="sendQuick('location')">📍 Location</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+            <div class="loader"></div>
+            <p>🍰 Baking your response...</p>
+        </div>
+    </div>
+
+    <!-- CHECKOUT MODAL -->
+    <div id="checkoutModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-shopping-cart"></i> Checkout</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="checkoutForm">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Full Name *</label>
+                        <input type="text" id="customerName" required placeholder="Enter your full name">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> Email Address *</label>
+                        <input type="email" id="customerEmail" required placeholder="Enter your email">
+                        <small>✨ We'll send order confirmation and loyalty updates</small>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-phone"></i> Phone Number *</label>
+                        <input type="tel" id="phoneNumber" required placeholder="Enter phone number">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-map-marker-alt"></i> Delivery Address *</label>
+                        <textarea id="deliveryAddress" required placeholder="Enter complete address" rows="3"></textarea>
+                    </div>
+                    <div id="loyaltyInfo" class="loyalty-info" style="display: none;">
+                        <i class="fas fa-star"></i>
+                        <span id="loyaltyText"></span>
+                    </div>
+                    <button type="submit" class="submit-order">
+                        <i class="fas fa-check-circle"></i> Place Order & Earn Points
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEEDBACK MODAL -->
+    <div id="feedbackModal" class="modal">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-star"></i> Share Your Feedback</h2>
+                <span class="close" onclick="closeFeedbackModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="feedbackForm">
+                    <div class="form-group">
+                        <label>How was your experience?</label>
+                        <div class="rating-stars">
+                            <label><input type="radio" name="rating" value="5"> ⭐⭐⭐⭐⭐</label>
+                            <label><input type="radio" name="rating" value="4"> ⭐⭐⭐⭐</label>
+                            <label><input type="radio" name="rating" value="3"> ⭐⭐⭐</label>
+                            <label><input type="radio" name="rating" value="2"> ⭐⭐</label>
+                            <label><input type="radio" name="rating" value="1"> ⭐</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-comment"></i> Your Feedback</label>
+                        <textarea id="feedbackComment" rows="4" placeholder="Tell us about your experience..."></textarea>
+                    </div>
+                    <button type="submit" class="submit-order">
+                        <i class="fas fa-paper-plane"></i> Submit Feedback
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/chat.js"></script>
+</body>
+</html>
