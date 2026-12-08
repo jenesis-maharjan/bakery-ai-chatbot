@@ -45,12 +45,16 @@ Follow these steps to run the chatbot on your local machine.
    cd bakery-ai-chatbot
 2. **Set up a virtual environment:**
     python -m venv venv
-    # Windows:
+     Windows:
     venv\Scripts\activate
-    # Mac/Linux:
+     Mac/Linux:
     source venv/bin/activate
 3. **Install dependencies:**
    pip install -r requirements.txt
 4. **Run the app:**
    python app.py
+
+***
+
+**Reminder:** Don't forget to generate `requirements.txt` before pushing (`pip freeze > requirements.txt`).
   
